@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARBORLIGHT — Coastal Mystery</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="renderCanvas"></canvas>
+
+  <!-- Title / Multiplayer Lobby -->
+  <div id="lobby-modal" class="modal">
+    <div class="modal-card panel">
+      <div class="eyebrow">COASTAL STATION 04 · SUNSET</div>
+      <h2 class="lobby-title">HARBORLIGHT</h2>
+      <p class="muted">Explore the cliffs and harbor with friends, gather field evidence, and uncover who silenced the lighthouse relay.</p>
+
+      <div class="lobby-row">
+        <label class="field">
+          <span>Your Name</span>
+          <input type="text" id="lobby-name" maxlength="16" value="Rowan" placeholder="Your name" />
+        </label>
+        <label class="field">
+          <span>Coat Color</span>
+          <select id="lobby-color">
+            <option value="#d97706">Ochre Yellow</option>
+            <option value="#2563eb">Harbor Blue</option>
+            <option value="#059669">Pine Green</option>
+            <option value="#b91c1c">Rust Red</option>
+            <option value="#64748b">Storm Slate</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="lobby-actions">
+        <button id="btn-create-room" class="btn-primary">Host Multiplayer</button>
+        <button id="btn-play-solo" class="btn-secondary">Play Solo</button>
+      </div>
+
+      <div class="join-bar">
+        <input type="text" id="lobby-code" maxlength="4" placeholder="CODE" class="code-input" />
+        <button id="btn-join-room" class="btn-secondary">Join Room</button>
+      </div>
+      <p id="lobby-err" class="err-text hidden"></p>
+    </div>
+  </div>
+
+  <!-- Minimal Location Title Card -->
+  <div id="intro-banner" class="intro-banner hidden">
+    <span class="eyebrow">CAPE HARBORLIGHT</span>
+    <h2>THE SILENT BEACON</h2>
+  </div>
+
+  <!-- Minimal Top-Left Corner HUD -->
+  <header class="hud-top-left panel">
+    <div class="title-row">
+      <h1>HARBORLIGHT</h1>
+      <span id="hud-room" class="room-pill hidden">ROOM ----</span>
+    </div>
+    <div class="stats-row">
+      <span>Evidence <strong id="hud-clues">0/8</strong></span>
+      <span>·</span>
+      <span>Witnesses <strong id="hud-suspects">0/4</strong></span>
+      <span>·</span>
+      <span id="hud-players">Solo</span>
+      <span>·</span>
+      <span id="hud-timer">00:00</span>
+    </div>
+  </header>
+
+  <!-- Minimal Top-Right Actions -->
+  <div class="hud-top-right">
+    <button id="btn-copy-invite" class="btn-hud hidden">Copy Link</button>
+    <button id="btn-fragment" class="btn-hud hidden">My Note</button>
+    <button id="btn-solve" class="btn-hud accent hidden">Case File (V)</button>
+    <button id="btn-reset" class="btn-hud">Respawn</button>
+  </div>
+
+  <!-- Co-op Chat (bottom-left) -->
+  <aside id="mp-chat" class="mp-chat panel hidden">
+    <div id="mp-chat-log" class="mp-chat-log"></div>
+    <form id="mp-chat-form" class="mp-chat-form">
+      <input type="text" id="mp-chat-input" placeholder="Press T to message..." autocomplete="off" />
+      <button type="submit" class="btn-primary btn-sm">Send</button>
+    </form>
+  </aside>
+
+  <!-- Interaction Prompt -->
+  <div id="interact-prompt" class="interact-prompt panel hidden">
+    Press <kbd>E</kbd> to speak with <span id="interact-name">Witness</span>
+  </div>
+
+  <!-- Dialogue Toast -->
+  <div id="dialogue-box" class="dialogue-box panel hidden">
+    <div class="dialogue-head">
+      <span id="dlg-speaker" class="speaker">Witness</span>
+      <button id="dlg-close" class="close-btn">✕</button>
+    </div>
+    <p id="dlg-text"></p>
+  </div>
+
+  <!-- Subtle Bottom Key Hints -->
+  <footer class="controls-bar">
+    <span><kbd>WASD</kbd> Move</span>
+    <span><kbd>Space</kbd> Jump</span>
+    <span><kbd>Shift</kbd> Sprint</span>
+    <span><kbd>Drag</kbd> Camera</span>
+    <span><kbd>E</kbd> Talk</span>
+    <span><kbd>T</kbd> Chat</span>
+    <span><kbd>V</kbd> Notebook</span>
+  </footer>
+
+  <!-- Field Notebook / Verdict Modal -->
+  <div id="solve-modal" class="modal hidden">
+    <div class="modal-card panel">
+      <div class="dialogue-head">
+        <h2>Field Notebook</h2>
+        <button id="modal-close" class="close-btn">✕</button>
+      </div>
+      <div id="secret-fragment-box" class="fragment-box hidden">
+        <span class="eyebrow">PERSONAL OBSERVATION</span>
+        <p id="secret-fragment-text"></p>
+      </div>
+      <p class="muted">Gathered evidence and statements:</p>
+      <ul id="clue-notes" class="clue-notes"></ul>
+      <div class="accuse-row">
+        <label for="accuse-select">Who disabled the lighthouse relay?</label>
+        <select id="accuse-select">
+          <option value="Dr. Vance (Cyan)">Dr. Vance (Harbor Keeper)</option>
+          <option value="Marcus (Amber)">Marcus (Radio Engineer)</option>
+          <option value="Lt. Priya (Violet)">Lt. Priya (Coast Guard)</option>
+          <option value="Victor (Crimson)">Victor (Archivist)</option>
+        </select>
+        <button id="btn-accuse" class="btn-primary">File Report</button>
+      </div>
+      <p id="verdict-result" class="verdict-result hidden"></p>
+    </div>
+  </div>
+
+  <script src="vendor/babylon.js"></script>
+  <script src="vendor/babylonjs.materials.min.js"></script>
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="net.js"></script>
+  <script src="env.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

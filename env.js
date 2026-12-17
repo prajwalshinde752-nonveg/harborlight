@@ -115,20 +115,29 @@ window.ShadowEnv = (() => {
   }
 
   function createEnvReflection(scene) {
-    const size = 256;
-    const tex = new BABYLON.DynamicTexture('warmSkyRefl', { width: size, height: size }, scene, false);
-    const ctx = tex.getContext();
-    const grad = ctx.createLinearGradient(0, 0, 0, size);
-    grad.addColorStop(0.0, '#1e2c44');
-    grad.addColorStop(0.38, '#536c88');
-    grad.addColorStop(0.5, '#e8a87c');
-    grad.addColorStop(0.58, '#465c69');
-    grad.addColorStop(1.0, '#121c26');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, size, size);
-    tex.update();
-    tex.coordinatesMode = BABYLON.Texture.SPHERICAL_MODE;
-    return tex;
+    const size = 64;
+    const makeFace = (topCol, botCol) => {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, size);
+      g.addColorStop(0, topCol);
+      g.addColorStop(1, botCol);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      return c.toDataURL('image/png');
+    };
+    const side = makeFace('#536c88', '#3e5361');
+    const faces = [
+      side, // +x
+      side, // -x
+      makeFace('#253957', '#536c88'), // +y (sky)
+      makeFace('#1c2d38', '#0f1c24'), // -y (sea)
+      makeFace('#d9936a', '#4a5f6d'), // +z (sunset glow)
+      side, // -z
+    ];
+    return BABYLON.CubeTexture.CreateFromImages(faces, scene, true);
   }
 
   // Sculpted island elevation: flat walkable plateau in center, coastal cliffs, lagoon moat, outer ridges
@@ -203,15 +212,15 @@ window.ShadowEnv = (() => {
     shadowGen.normalBias = 0.02;
 
     // --- PBR Materials (Weathered Stone, Timber, Painted Steel, Brass) ---
-    const cliffTex = createStoneTextures(scene, [120, 124, 118], 46, 10);
+    const cliffTex = createStoneTextures(scene, [132, 136, 128], 38, 18);
     const cliffMat = new BABYLON.PBRMaterial('cliffMat', scene);
     cliffMat.albedoTexture = cliffTex.albedoTex;
     cliffMat.bumpTexture = cliffTex.bumpTex;
-    cliffMat.bumpTexture.level = 1.1;
+    cliffMat.bumpTexture.level = 0.85;
     cliffMat.metallic = 0.02;
-    cliffMat.roughness = 0.92;
+    cliffMat.roughness = 0.9;
 
-    const masonryTex = createStoneTextures(scene, [168, 162, 150], 34, 4);
+    const masonryTex = createStoneTextures(scene, [174, 168, 156], 28, 2);
     const masonryMat = new BABYLON.PBRMaterial('masonryMat', scene);
     masonryMat.albedoTexture = masonryTex.albedoTex;
     masonryMat.bumpTexture = masonryTex.bumpTex;

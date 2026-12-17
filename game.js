@@ -734,12 +734,19 @@
 
   // --- Main Render & Physics Loop ---
   let lastTime = performance.now();
+  let lastFpsUpdate = 0;
+  const fpsEl = document.getElementById('hud-fps');
   const camDesiredTarget = new BABYLON.Vector3();
 
   scene.onBeforeRenderObservable.add(() => {
     const now = performance.now();
     const dt = Math.min(0.04, (now - lastTime) / 1000);
     lastTime = now;
+
+    if (now - lastFpsUpdate >= 350) {
+      fpsEl.textContent = `${Math.round(engine.getFps())} FPS`;
+      lastFpsUpdate = now;
+    }
 
     if (!gameStarted) {
       camera.alpha += dt * 0.12;
